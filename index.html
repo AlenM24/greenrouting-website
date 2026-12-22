@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GreenRouting Technologies — Carbon-Aware Cloud Workload Scheduling</title>
+    <meta name="description" content="Cut batch compute emissions by ~30% without touching production SLAs. Live UK-NESO, UAE Solar & EU grid telemetry with audit-ready SECR, CSRD & DFM ESG certificates." />
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #060b10;
+            --bg-surface: rgba(15, 23, 34, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-emerald: rgba(16, 185, 129, 0.38);
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; font-family: var(--font-sans); }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.16), transparent 42%),
+                radial-gradient(circle at 82% 18%, rgba(6, 95, 70, 0.16), transparent 40%);
+            color: var(--text-primary); line-height: 1.6; -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; color: inherit; }
+        .navbar {
+            background: rgba(6, 11, 16, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle); padding: 15px 32px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+        .brand-mark {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--emerald-400), var(--emerald-600));
+            display: inline-flex; align-items: center; justify-content: center; color: #03150e; font-weight: 800; font-size: 13px;
+        }
+        .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--text-secondary); }
+        .nav-links a:hover { color: var(--text-primary); }
+        .btn-outline {
+            padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.05); color: var(--text-primary); font-size: 13px; font-weight: 600;
+        }
+        .btn-outline:hover { border-color: var(--border-emerald); background: rgba(16, 185, 129, 0.1); }
+        .btn-emerald {
+            padding: 12px 22px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+            color: #03150e; font-size: 14px; font-weight: 700; display: inline-block;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28); transition: transform 0.15s;
+        }
+        .btn-emerald:hover { transform: translateY(-1px); background: var(--emerald-400); }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+        .hero { text-align: center; padding: 84px 20px 64px; max-width: 840px; margin: 0 auto; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12); border: 1px solid var(--border-emerald);
+            color: var(--emerald-400); font-size: 12px; font-weight: 600; letter-spacing: 0.03em; margin-bottom: 22px;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald-400); box-shadow: 0 0 8px var(--emerald-400); }
+        .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.14; letter-spacing: -0.03em; margin: 0 0 18px; }
+        .hero h1 span { color: var(--emerald-400); }
+        .hero p { font-size: 17px; color: var(--text-secondary); max-width: 680px; margin: 0 auto 32px; }
+        .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .metrics-strip {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 24px 0 72px;
+        }
+        .metric-card, .card {
+            background: var(--bg-surface); backdrop-filter: blur(14px); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 24px;
+        }
+        .metric-num { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--emerald-400); }
+        .metric-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+        .section { padding: 56px 0; }
+        .section-title { text-align: center; margin-bottom: 40px; }
+        .section-title h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
+        .section-title p { color: var(--text-secondary); font-size: 15px; margin: 0; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+        .step-badge {
+            font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--emerald-400);
+            background: rgba(16, 185, 129, 0.12); padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 12px;
+        }
+        .card h3 { margin: 0 0 10px; font-size: 17px; }
+        .card p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+        .code-preview {
+            background: rgba(6, 11, 16, 0.9); border: 1px solid var(--border-subtle); border-radius: 12px;
+            padding: 20px; font-family: var(--font-mono); font-size: 12.5px; color: #cbd5e1; overflow-x: auto; line-height: 1.6;
+        }
+        .pricing-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+        .pricing-card.featured { border-color: var(--border-emerald); box-shadow: 0 16px 40px rgba(16, 185, 129, 0.12); }
+        .price { font-family: var(--font-mono); font-size: 30px; font-weight: 700; margin: 12px 0 4px; }
+        .price-sub { font-size: 12.5px; color: var(--emerald-400); font-family: var(--font-mono); margin-bottom: 18px; }
+        .feat-list { list-style: none; padding: 0; margin: 0 0 24px; font-size: 13.5px; color: var(--text-secondary); }
+        .feat-list li { padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+        footer {
+            border-top: 1px solid var(--border-subtle); padding: 28px 24px; margin-top: 64px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            font-size: 12.5px; color: var(--text-muted); max-width: 1120px; margin-left: auto; margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a href="#" class="brand">
+            <span class="brand-mark">GR</span>
+            <span>GreenRouting Technologies</span>
+        </a>
+        <nav class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="#integration">API Wrapper</a>
+            <a href="#pricing">Plans</a>
+            <a href="https://greenroutingtech.com" class="btn-outline">Client Portal &rarr;</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="pill"><span class="dot"></span> Live UK-NESO &bull; UAE Solar &bull; EU Grid Telemetry</div>
+            <h1>Cut Batch Compute Emissions by <span>~30%</span> Without Touching SLAs</h1>
+            <p>A lightweight REST API that shifts deferrable nightly backups, ETL syncs, CI/CD builds, and ML workloads into cleaner wind and solar windows—generating audit-ready SECR, CSRD, B-Corp &amp; DFM ESG certificates automatically.</p>
+            <div class="cta-row">
+                <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-emerald">Start Free 14-Day Shadow Audit</a>
+                <a href="#integration" class="btn-outline" style="padding:12px 20px; font-size:14px;">View 5-Line API Integration</a>
+            </div>
+        </section>
+
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <div class="metric-num">~30.5%</div>
+                <div class="metric-label">Average Scope 2/3 compute carbon reduction</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">3.0s</div>
+                <div class="metric-label">Failsafe timeout circuit-breaker (zero missed SLAs)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">10 min</div>
+                <div class="metric-label">One-time integration via cURL, Python, C# or Cron</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">1-Click</div>
+                <div class="metric-label">Audit-ready PDF ESG Certificate &amp; CSV Ledger</div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="section-title">
+                <h2>Built for Production Reliability &amp; External Auditors</h2>
+                <p>Zero infrastructure migration—wrap your existing batch jobs in three simple steps.</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="step-badge">01 &bull; TELEMETRY</span>
+                    <h3>Real-Time Grid Carbon Forecasting</h3>
+                    <p>Ingests live grid intensity telemetry across UK National Energy System Operator (NESO), UAE midday solar peaks, and EU grids to identify lowest-carbon execution windows.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">02 &bull; FAILSAFE</span>
+                    <h3>SLA-Safe Dynamic Deferral</h3>
+                    <p>Pass a maximum deferral window (e.g., 6 hours). If carbon is already low—or if the API does not respond within 3.0 seconds—your job executes immediately with zero disruption.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">03 &bull; COMPLIANCE</span>
+                    <h3>Verified ESG Audit Ledger</h3>
+                    <p>Every task logs baseline vs. optimized gCO2/kWh and exact grams avoided, exporting into a tamper-evident CSV ledger and printable PDF certificate for SECR, CSRD &amp; DFM audits.</p>
+                </div>
+            </div>
+        </section>
+<body>
+    <header class="navbar">
+        <a href="#" class="brand">
+            <span class="brand-mark">GR</span>
+            <span>GreenRouting Technologies</span>
+        </a>
+        <nav class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="#integration">API Wrapper</a>
+            <a href="#pricing">Plans</a>
+            <a href="https://greenroutingtech.com" class="btn-outline">Client Portal &rarr;</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="pill"><span class="dot"></span> Live UK-NESO &bull; UAE Solar &bull; EU Grid Telemetry</div>
+            <h1>Cut Batch Compute Emissions by <span>~30%</span> Without Touching SLAs</h1>
+            <p>A lightweight REST API that shifts deferrable nightly backups, ETL syncs, CI/CD builds, and ML workloads into cleaner wind and solar windows—generating audit-ready SECR, CSRD, B-Corp &amp; DFM ESG certificates automatically.</p>
+            <div class="cta-row">
+                <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-emerald">Start Free 14-Day Shadow Audit</a>
+                <a href="#integration" class="btn-outline" style="padding:12px 20px; font-size:14px;">View 5-Line API Integration</a>
+            </div>
+        </section>
+
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <div class="metric-num">~30.5%</div>
+                <div class="metric-label">Average Scope 2/3 compute carbon reduction</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">3.0s</div>
+                <div class="metric-label">Failsafe timeout circuit-breaker (zero missed SLAs)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">10 min</div>
+                <div class="metric-label">One-time integration via cURL, Python, C# or Cron</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">1-Click</div>
+                <div class="metric-label">Audit-ready PDF ESG Certificate &amp; CSV Ledger</div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="section-title">
+                <h2>Built for Production Reliability &amp; External Auditors</h2>
+                <p>Zero infrastructure migration—wrap your existing batch jobs in three simple steps.</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="step-badge">01 &bull; TELEMETRY</span>
+                    <h3>Real-Time Grid Carbon Forecasting</h3>
+                    <p>Ingests live grid intensity telemetry across UK National Energy System Operator (NESO), UAE midday solar peaks, and EU grids to identify lowest-carbon execution windows.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">02 &bull; FAILSAFE</span>
+                    <h3>SLA-Safe Dynamic Deferral</h3>
+                    <p>Pass a maximum deferral window (e.g., 6 hours). If carbon is already low—or if the API does not respond within 3.0 seconds—your job executes immediately with zero disruption.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">03 &bull; COMPLIANCE</span>
+                    <h3>Verified ESG Audit Ledger</h3>
+                    <p>Every task logs baseline vs. optimized gCO2/kWh and exact grams avoided, exporting into a tamper-evident CSV ledger and printable PDF certificate for SECR, CSRD &amp; DFM audits.</p>
+                </div>
+            </div>
+        </section>
+<body>
+    <header class="navbar">
+        <a href="#" class="brand">
+            <span class="brand-mark">GR</span>
+            <span>GreenRouting Technologies</span>
+        </a>
+        <nav class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="#integration">API Wrapper</a>
+            <a href="#pricing">Plans</a>
+            <a href="https://greenroutingtech.com" class="btn-outline">Client Portal &rarr;</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="pill"><span class="dot"></span> Live UK-NESO &bull; UAE Solar &bull; EU Grid Telemetry</div>
+            <h1>Cut Batch Compute Emissions by <span>~30%</span> Without Touching SLAs</h1>
+            <p>A lightweight REST API that shifts deferrable nightly backups, ETL syncs, CI/CD builds, and ML workloads into cleaner wind and solar windows—generating audit-ready SECR, CSRD, B-Corp &amp; DFM ESG certificates automatically.</p>
+            <div class="cta-row">
+                <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-emerald">Start Free 14-Day Shadow Audit</a>
+                <a href="#integration" class="btn-outline" style="padding:12px 20px; font-size:14px;">View 5-Line API Integration</a>
+            </div>
+        </section>
+
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <div class="metric-num">~30.5%</div>
+                <div class="metric-label">Average Scope 2/3 compute carbon reduction</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">3.0s</div>
+                <div class="metric-label">Failsafe timeout circuit-breaker (zero missed SLAs)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">10 min</div>
+                <div class="metric-label">One-time integration via cURL, Python, C# or Cron</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">1-Click</div>
+                <div class="metric-label">Audit-ready PDF ESG Certificate &amp; CSV Ledger</div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="section-title">
+                <h2>Built for Production Reliability &amp; External Auditors</h2>
+                <p>Zero infrastructure migration—wrap your existing batch jobs in three simple steps.</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="step-badge">01 &bull; TELEMETRY</span>
+                    <h3>Real-Time Grid Carbon Forecasting</h3>
+                    <p>Ingests live grid intensity telemetry across UK National Energy System Operator (NESO), UAE midday solar peaks, and EU grids to identify lowest-carbon execution windows.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">02 &bull; FAILSAFE</span>
+                    <h3>SLA-Safe Dynamic Deferral</h3>
+                    <p>Pass a maximum deferral window (e.g., 6 hours). If carbon is already low—or if the API does not respond within 3.0 seconds—your job executes immediately with zero disruption.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">03 &bull; COMPLIANCE</span>
+                    <h3>Verified ESG Audit Ledger</h3>
+                    <p>Every task logs baseline vs. optimized gCO2/kWh and exact grams avoided, exporting into a tamper-evident CSV ledger and printable PDF certificate for SECR, CSRD &amp; DFM audits.</p>
+                </div>
+            </div>
+        </section>
+<body>
+    <header class="navbar">
+        <a href="#" class="brand">
+            <span class="brand-mark">GR</span>
+            <span>GreenRouting Technologies</span>
+        </a>
+        <nav class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="#integration">API Wrapper</a>
+            <a href="#pricing">Plans</a>
+            <a href="https://greenroutingtech.com" class="btn-outline">Client Portal &rarr;</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="pill"><span class="dot"></span> Live UK-NESO &bull; UAE Solar &bull; EU Grid Telemetry</div>
+            <h1>Cut Batch Compute Emissions by <span>~30%</span> Without Touching SLAs</h1>
+            <p>A lightweight REST API that shifts deferrable nightly backups, ETL syncs, CI/CD builds, and ML workloads into cleaner wind and solar windows—generating audit-ready SECR, CSRD, B-Corp &amp; DFM ESG certificates automatically.</p>
+            <div class="cta-row">
+                <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-emerald">Start Free 14-Day Shadow Audit</a>
+                <a href="#integration" class="btn-outline" style="padding:12px 20px; font-size:14px;">View 5-Line API Integration</a>
+            </div>
+        </section>
+
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <div class="metric-num">~30.5%</div>
+                <div class="metric-label">Average Scope 2/3 compute carbon reduction</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">3.0s</div>
+                <div class="metric-label">Failsafe timeout circuit-breaker (zero missed SLAs)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">10 min</div>
+                <div class="metric-label">One-time integration via cURL, Python, C# or Cron</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">1-Click</div>
+                <div class="metric-label">Audit-ready PDF ESG Certificate &amp; CSV Ledger</div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="section-title">
+                <h2>Built for Production Reliability &amp; External Auditors</h2>
+                <p>Zero infrastructure migration—wrap your existing batch jobs in three simple steps.</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="step-badge">01 &bull; TELEMETRY</span>
+                    <h3>Real-Time Grid Carbon Forecasting</h3>
+                    <p>Ingests live grid intensity telemetry across UK National Energy System Operator (NESO), UAE midday solar peaks, and EU grids to identify lowest-carbon execution windows.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">02 &bull; FAILSAFE</span>
+                    <h3>SLA-Safe Dynamic Deferral</h3>
+                    <p>Pass a maximum deferral window (e.g., 6 hours). If carbon is already low—or if the API does not respond within 3.0 seconds—your job executes immediately with zero disruption.</p>
+                </div>
+                <div class="card">
+                    <span class="step-badge">03 &bull; COMPLIANCE</span>
+                    <h3>Verified ESG Audit Ledger</h3>
+                    <p>Every task logs baseline vs. optimized gCO2/kWh and exact grams avoided, exporting into a tamper-evident CSV ledger and printable PDF certificate for SECR, CSRD &amp; DFM audits.</p>
+                </div>
+            </div>
+        </section>        <section id="integration" class="section">
+            <div class="section-title">
+                <h2>Drop Into Any Pipeline in 10 Minutes</h2>
+                <p>Add a pre-flight check before any nightly backup, ETL sync, or CI runner.</p>
+            </div>
+            <pre class="code-preview"># Pre-flight check before running your nightly batch job (3.0s timeout failsafe)
+curl -s --max-time 3 -X POST "https://greenroutingtech.com" \
+  -H "Content-Type: application/json" \
+  -H "X-Tenant-Id: your-tenant-id" \
+  -H "X-Api-Key: your-api-key" \
+  -d '{"clientName":"Nightly-DB-Backup","taskType":"DatabaseBackup","dataSizeInGB":12.5,"maxDeferralHours":6}'</pre>
+        </section>
+
+        <section id="pricing" class="section">
+            <div class="section-title">
+                <h2>Transparent Plans — Start With a Free 14-Day Shadow Audit</h2>
+                <p>Measure your exact kg CO2e savings on one non-critical job before committing.</p>
+            </div>
+            <div class="grid-3">
+                <div class="card pricing-card">
+                    <div>
+                        <span class="step-badge">STARTER</span>
+                        <h3>Single-Region SaaS</h3>
+                        <div class="price">&pound;299 <span style="font-size:14px; color:var(--text-secondary);">/ mo</span></div>
+                        <div class="price-sub">or AED 1,450 / mo</div>
+                        <ul class="feat-list">
+                            <li>Up to 2,500 routed jobs &amp; 5 TB/month</li>
+                            <li>1 Grid Region (UK-NESO, UAE-GRID, or EU)</li>
+                            <li>Self-service ESG portal &amp; CSV audit ledger</li>
+                            <li>1-click PDF ESG reduction certificates</li>
+                        </ul>
+                    </div>
+                    <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-outline" style="text-align:center;">Start 14-Day Free Trial</a>
+                </div>
+
+                <div class="card pricing-card featured">
+                    <div>
+                        <span class="step-badge">GROWTH &bull; MOST POPULAR</span>
+                        <h3>Multi-Region Scaleup</h3>
+                        <div class="price">&pound;699 <span style="font-size:14px; color:var(--text-secondary);">/ mo</span></div>
+                        <div class="price-sub">or AED 3,300 / mo</div>
+                        <ul class="feat-list">
+                            <li>Up to 15,000 routed jobs &amp; 50 TB/month</li>
+                            <li>Multi-Region grids (UK + UAE + EU)</li>
+                            <li>Co-branded PDF certificates (SECR / CSRD / DFM)</li>
+                            <li>1-on-1 architecture setup &amp; priority support</li>
+                        </ul>
+                    </div>
+                    <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-emerald" style="text-align:center;">Start 14-Day Free Trial</a>
+                </div>
+
+                <div class="card pricing-card">
+                    <div>
+                        <span class="step-badge">ENTERPRISE</span>
+                        <h3>Dedicated Single-Tenant</h3>
+                        <div class="price">&pound;1,499+ <span style="font-size:14px; color:var(--text-secondary);">/ mo</span></div>
+                        <div class="price-sub">or AED 7,000+ / mo</div>
+                        <ul class="feat-list">
+                            <li>Unlimited jobs &amp; compute volume</li>
+                            <li>Isolated dedicated server / private VPC</li>
+                            <li>Custom auditor fields &amp; 99.95% uptime SLA</li>
+                            <li>Quarterly ESG compliance review calls</li>
+                        </ul>
+                    </div>
+                    <a href="mailto:alenmathew@https://greenroutingtech.com" class="btn-outline" style="text-align:center;">Contact Founder</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span><strong>GreenRouting Technologies</strong> &bull; MSME Reg: UDYAM-KL-03-0046444</span>
+        <span><a href="mailto:alenmathew@greenroutingtech.com">alenmathew@greenroutingtech.com</a> &bull; Idukki, Kerala &bull; Serving UK, UAE &amp; EU</span>
+    </footer>
+</body>
+</html>
