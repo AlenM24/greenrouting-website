@@ -192,11 +192,12 @@
                 <p>Add a pre-flight check before any nightly backup, ETL sync, or CI runner.</p>
             </div>
             <pre class="code-preview"># Pre-flight check before running your nightly batch job (3.0s timeout failsafe)
-curl -s --max-time 3 -X POST "https://portal.greenroutingtech.com/api/tasks/route" \
+# Supported gridRegion values: "UK-NESO" (default), "EU", "DE", "NL", "SE", "IE", "UAE"
+curl -s --max-time 3 -X POST "https://portal.greenroutingtech.com/api/tasks/schedule" \
   -H "Content-Type: application/json" \
   -H "X-Tenant-Id: your-tenant-id" \
   -H "X-Api-Key: your-api-key" \
-  -d '{"clientName":"Nightly-DB-Backup","taskType":"DatabaseBackup","dataSizeInGB":12.5,"maxDeferralHours":6}'</pre>
+  -d '{"clientName":"Nightly-DB-Backup","taskType":"DatabaseBackup","dataSizeInGB":12.5,"maxDeferralHours":6,"gridRegion":"UK-NESO"}'</pre>
         </section>
 
         <section id="pricing" class="section">
